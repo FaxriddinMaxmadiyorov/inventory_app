@@ -45,8 +45,11 @@ class ItemsController < ApplicationController
 
   def bulk_destroy
     scope, requested = versioned(@inventory.items, params[:ids])
-    deleted = scope.delete_all
-    Inventory.update_counters(@inventory.id, items_count: -deleted) if deleted.positive?
+    deleted = Item.transaction do
+      count = scope.delete_all
+      Inventory.update_counters(@inventory.id, items_count: -count) if count.positive?
+      count
+    end
 
     redirect_to inventory_path(@inventory), notice: bulk_delete_message(deleted, requested)
   end
