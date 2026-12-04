@@ -17,6 +17,7 @@ Rails.application.routes.draw do
     member do
       patch :autosave
       post :custom_id_preview
+      post :api_token
       get :export
     end
 

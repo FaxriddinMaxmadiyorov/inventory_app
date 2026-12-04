@@ -193,6 +193,14 @@ uz:
     checked: "%{total} tadan %{checked} tasi belgilangan"
   export:
     intro: "Shu inventarning barcha %{count} ta elementini hamma maxsus maydonlari bilan yuklab oling."
+  api_token:
+    title: API orqali kirish
+    intro: Tashqi ilovalar shu token yordamida bu inventarning umumlashtirilgan ma'lumotlarini o'qiy oladi. Tokenga ega bo'lgan har kim ma'lumotni o'qiy oladi, shuning uchun uni faqat ishonchli ilovalarga bering.
+    label: Token
+    generate: API token yaratish
+    regenerate: Yangi token yaratish
+    confirm: Joriy token ishlamay qoladi. Davom etasizmi?
+    generated: Yangi API token yaratildi.
   salesforce:
     action: CRM'ga qo'shish
     in_crm: CRM'da

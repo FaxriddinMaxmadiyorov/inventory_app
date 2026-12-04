@@ -193,6 +193,14 @@ en:
     checked: "%{checked} of %{total} checked"
   export:
     intro: "Download all %{count} items of this inventory with every custom field."
+  api_token:
+    title: API access
+    intro: External applications can read the aggregated data of this inventory with this token. Anyone who has the token can read the data, so share it only with applications you trust.
+    label: Token
+    generate: Generate API token
+    regenerate: Generate a new token
+    confirm: The current token will stop working. Continue?
+    generated: A new API token was generated.
   salesforce:
     action: Add to CRM
     in_crm: In CRM

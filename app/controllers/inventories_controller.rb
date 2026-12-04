@@ -5,8 +5,8 @@ class InventoriesController < ApplicationController
   MANAGER_TABS = %w[settings custom_id fields access export].freeze
 
   before_action :authenticate_user!, except: :show
-  before_action :set_inventory, only: %i[show autosave custom_id_preview export]
-  before_action :require_manager!, only: %i[autosave custom_id_preview export]
+  before_action :set_inventory, only: %i[show autosave custom_id_preview api_token export]
+  before_action :require_manager!, only: %i[autosave custom_id_preview api_token export]
 
   def show
     @can_manage = @inventory.manageable_by?(current_user)
@@ -70,6 +70,12 @@ class InventoriesController < ApplicationController
 
   def custom_id_preview
     render json: { example: CustomId.new(hash_list(:id_elements).first(CustomId::MAX_ELEMENTS)).example }
+  end
+
+  # Generates the token that external applications use to read aggregated data.
+  def api_token
+    @inventory.regenerate_api_token
+    redirect_to inventory_path(@inventory, tab: "settings"), notice: t("api_token.generated")
   end
 
   def export

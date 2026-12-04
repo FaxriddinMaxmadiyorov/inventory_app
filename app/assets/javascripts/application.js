@@ -474,8 +474,18 @@
     } catch (error) { /* dates stay in UTC */ }
   }
 
+  // Buttons with data-confirm ask before they submit. Table toolbars ask on their own.
+  function initConfirmations() {
+    document.addEventListener("click", (event) => {
+      const button = event.target.closest("[data-confirm]");
+      if (!button || button.closest("[data-bulk-toolbar]")) return;
+      if (!window.confirm(button.dataset.confirm)) event.preventDefault();
+    });
+  }
+
   document.addEventListener("DOMContentLoaded", () => {
     rememberTimeZone();
+    initConfirmations();
     initBulkTables();
     const autosave = initAutosave();
     initSettings(autosave);

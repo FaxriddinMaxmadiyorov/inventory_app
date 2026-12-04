@@ -46,3 +46,19 @@
     </div>
   </div>
 </div>
+
+<hr class="my-4">
+<div class="row">
+  <div class="col-lg-8" id="api-access">
+    <h2 class="h6"><%= t("api_token.title") %></h2>
+    <p class="text-body-secondary small"><%= t("api_token.intro") %></p>
+    <% if @inventory.api_token.present? %>
+      <label for="api-token" class="form-label small mb-1"><%= t("api_token.label") %></label>
+      <input type="text" id="api-token" class="form-control font-monospace mb-2" value="<%= @inventory.api_token %>" readonly>
+    <% end %>
+    <%= button_to api_token_inventory_path(@inventory), class: "btn btn-outline-primary btn-sm",
+                  data: ({ confirm: t("api_token.confirm") } if @inventory.api_token.present?) do %>
+      <i class="bi bi-key"></i> <%= @inventory.api_token.present? ? t("api_token.regenerate") : t("api_token.generate") %>
+    <% end %>
+  </div>
+</div>

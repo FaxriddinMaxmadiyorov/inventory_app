@@ -35,6 +35,12 @@ class Inventory < ApplicationRecord
 
   # --- access -------------------------------------------------------------
 
+  # Issues a new key for the read-only API; the previous one stops working.
+  # update_column leaves lock_version alone, so an open settings page keeps auto-saving.
+  def regenerate_api_token
+    update_column(:api_token, SecureRandom.hex(24))
+  end
+
   def manageable_by?(user)
     user.present? && (user.admin? || user.id == user_id)
   end

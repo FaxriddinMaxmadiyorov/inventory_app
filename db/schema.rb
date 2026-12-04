@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.0].define(version: 2026_12_04_000001) do
+ActiveRecord::Schema[8.0].define(version: 2026_12_04_000002) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
 
@@ -144,7 +144,9 @@ ActiveRecord::Schema[8.0].define(version: 2026_12_04_000001) do
     t.text "custom_select3_options"
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
+    t.string "api_token"
     t.index "to_tsvector('simple'::regconfig, regexp_replace(COALESCE(search_text, ''::text), '[^[:alnum:]]+'::text, ' '::text, 'g'::text))", name: "index_inventories_on_search", using: :gin
+    t.index ["api_token"], name: "index_inventories_on_api_token", unique: true
     t.index ["category_id"], name: "index_inventories_on_category_id"
     t.index ["created_at"], name: "index_inventories_on_created_at"
     t.index ["items_count"], name: "index_inventories_on_items_count"
