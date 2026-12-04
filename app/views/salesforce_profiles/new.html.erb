@@ -1,0 +1,63 @@
+<% content_for :title, t("salesforce.title") %>
+
+<nav aria-label="breadcrumb">
+  <ol class="breadcrumb">
+    <li class="breadcrumb-item"><%= link_to @user.name, user_path(@user) %></li>
+    <li class="breadcrumb-item active" aria-current="page"><%= t("salesforce.title") %></li>
+  </ol>
+</nav>
+
+<div class="row">
+  <div class="col-lg-8">
+    <h1 class="h3 mb-1"><%= t("salesforce.title") %></h1>
+    <p class="text-body-secondary"><%= t("salesforce.intro") %></p>
+
+    <%= form_with model: @profile, url: user_salesforce_profile_path(@user), scope: :salesforce_profile do |f| %>
+      <%= render "shared/errors", record: @profile %>
+
+      <h2 class="h6 text-body-secondary text-uppercase mt-4"><%= t("salesforce.company_section") %></h2>
+      <div class="mb-3">
+        <%= f.label :company, class: "form-label" %>
+        <%= f.text_field :company, class: "form-control #{'is-invalid' if @profile.errors[:company].any?}", maxlength: 255, required: true, autofocus: true %>
+      </div>
+      <div class="row">
+        <div class="col-md-6 mb-3">
+          <%= f.label :website, class: "form-label" %>
+          <%= f.text_field :website, class: "form-control", maxlength: 255, placeholder: "https://" %>
+        </div>
+        <div class="col-md-6 mb-3">
+          <%= f.label :phone, class: "form-label" %>
+          <%= f.telephone_field :phone, class: "form-control", maxlength: 40 %>
+        </div>
+      </div>
+
+      <h2 class="h6 text-body-secondary text-uppercase mt-3"><%= t("salesforce.contact_section") %></h2>
+      <div class="row">
+        <div class="col-md-6 mb-3">
+          <%= f.label :first_name, class: "form-label" %>
+          <%= f.text_field :first_name, class: "form-control", maxlength: 40 %>
+        </div>
+        <div class="col-md-6 mb-3">
+          <%= f.label :last_name, class: "form-label" %>
+          <%= f.text_field :last_name, class: "form-control #{'is-invalid' if @profile.errors[:last_name].any?}", maxlength: 80, required: true %>
+        </div>
+      </div>
+      <div class="row">
+        <div class="col-md-6 mb-3">
+          <%= f.label :title, class: "form-label" %>
+          <%= f.text_field :title, class: "form-control", maxlength: 128 %>
+        </div>
+        <div class="col-md-6 mb-3">
+          <label class="form-label" for="salesforce_email"><%= t("users.email") %></label>
+          <input type="email" class="form-control" id="salesforce_email" value="<%= @user.email %>" disabled>
+          <div class="form-text"><%= t("salesforce.email_hint") %></div>
+        </div>
+      </div>
+
+      <div class="d-flex gap-2">
+        <%= f.submit t("salesforce.submit"), class: "btn btn-primary" %>
+        <%= link_to t("common.cancel"), user_path(@user), class: "btn btn-outline-secondary" %>
+      </div>
+    <% end %>
+  </div>
+</div>

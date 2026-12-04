@@ -9,6 +9,7 @@ Rails.application.routes.draw do
   resources :tags, only: :index
   resources :users, only: :show do
     get :autocomplete, on: :collection
+    resource :salesforce_profile, only: %i[new create]
   end
 
   resources :inventories, only: %i[show create] do

@@ -24,9 +24,11 @@ module ActiveSupport
 
     # Answers Salesforce requests from a prepared list instead of the network.
     # Each answer is [status, body]; the block receives the list of [uri, request]
-    # pairs that the client tried to send.
+    # pairs that the client tried to send. The real keys are hidden for that time.
     def with_salesforce(*answers)
       calls = []
+      settings = Salesforce::Client::SETTINGS.to_h { |key| [key, ENV[key]] }
+      ENV.update("SALESFORCE_DOMAIN" => "acme.my.salesforce.com", "SALESFORCE_CLIENT_ID" => "key", "SALESFORCE_CLIENT_SECRET" => "secret")
       guard = Salesforce::Client.instance_method(:perform)
       Salesforce::Client.define_method(:perform) do |uri, request|
         calls << [uri, request]
@@ -36,6 +38,15 @@ module ActiveSupport
       yield calls
     ensure
       Salesforce::Client.define_method(:perform, guard)
+      ENV.update(settings)
+    end
+
+    def without_salesforce_settings
+      settings = Salesforce::Client::SETTINGS.to_h { |key| [key, ENV[key]] }
+      Salesforce::Client::SETTINGS.each { |key| ENV.delete(key) }
+      yield
+    ensure
+      ENV.update(settings)
     end
   end
 end

@@ -193,6 +193,19 @@ uz:
     checked: "%{total} tadan %{checked} tasi belgilangan"
   export:
     intro: "Shu inventarning barcha %{count} ta elementini hamma maxsus maydonlari bilan yuklab oling."
+  salesforce:
+    action: CRM'ga qo'shish
+    in_crm: CRM'da
+    title: CRM'ga qo'shish
+    intro: Bu ma'lumotlar mijozlar bazamizga (Salesforce) kompaniya va uning aloqa shaxsi sifatida yuboriladi.
+    company_section: Kompaniya
+    contact_section: Aloqa shaxsi
+    email_hint: Hisobdan olinadi.
+    submit: Yuborish
+    sent: Ma'lumotlar CRM'ga yuborildi.
+    already_sent: Bu foydalanuvchi allaqachon CRM'da.
+    not_configured: CRM bilan ulanish sozlanmagan.
+    failed: "CRM ma'lumotlarni qabul qilmadi: %{message}"
   flash:
     forbidden: Bu amalni bajarishga ruxsatingiz yo'q.
     saved: O'zgarishlar saqlandi.
@@ -237,6 +250,15 @@ uz:
     reset_ignore: Agar bu siz bo'lmasangiz, xatga e'tibor bermang. Parol o'zgarmaydi.
     email_changed: "E-mail manzilingiz %{email} ga o'zgartirildi."
     password_changed: Parolingiz o'zgartirildi.
+  activemodel:
+    attributes:
+      salesforce_profile:
+        company: Kompaniya nomi
+        website: Veb-sayt
+        phone: Telefon
+        first_name: Ism
+        last_name: Familiya
+        title: Lavozim
   activerecord:
     attributes:
       item:

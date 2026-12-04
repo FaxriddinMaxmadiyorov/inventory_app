@@ -11,6 +11,15 @@
       <% if @user.blocked? %><span class="badge text-bg-danger ms-1"><%= t("users.blocked") %></span><% end %>
     </div>
   </div>
+  <% if @own_page %>
+    <div class="ms-auto">
+      <% if @user.salesforce_account_id.present? %>
+        <span class="badge text-bg-success" id="salesforce-status"><i class="bi bi-check-lg"></i> <%= t("salesforce.in_crm") %></span>
+      <% elsif Salesforce::Client.configured? %>
+        <%= link_to new_user_salesforce_profile_path(@user), class: "btn btn-outline-primary btn-sm", id: "salesforce-action" do %><i class="bi bi-cloud-arrow-up"></i> <%= t("salesforce.action") %><% end %>
+      <% end %>
+    </div>
+  <% end %>
 </div>
 
 <h2 class="h5"><%= own ? t("users.my_inventories") : t("users.inventories") %></h2>

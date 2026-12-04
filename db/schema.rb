@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.0].define(version: 2026_11_21_000003) do
+ActiveRecord::Schema[8.0].define(version: 2026_12_04_000001) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
 
@@ -244,6 +244,8 @@ ActiveRecord::Schema[8.0].define(version: 2026_11_21_000003) do
     t.string "unconfirmed_email"
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
+    t.string "salesforce_account_id"
+    t.string "salesforce_contact_id"
     t.index "lower((email)::text) text_pattern_ops", name: "index_users_on_lower_email"
     t.index "lower((name)::text) text_pattern_ops", name: "index_users_on_lower_name"
     t.index ["confirmation_token"], name: "index_users_on_confirmation_token", unique: true

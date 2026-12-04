@@ -193,6 +193,19 @@ en:
     checked: "%{checked} of %{total} checked"
   export:
     intro: "Download all %{count} items of this inventory with every custom field."
+  salesforce:
+    action: Add to CRM
+    in_crm: In CRM
+    title: Add to CRM
+    intro: These details are sent to our customer database (Salesforce) as a company and its contact person.
+    company_section: Company
+    contact_section: Contact person
+    email_hint: Taken from the account.
+    submit: Send
+    sent: The details were sent to the CRM.
+    already_sent: This user is already in the CRM.
+    not_configured: The CRM connection is not set up.
+    failed: "The CRM did not accept the details: %{message}"
   flash:
     forbidden: You do not have access to this action.
     saved: Changes saved.
@@ -240,6 +253,15 @@ en:
   devise:
     failure:
       blocked: Your account is blocked.
+  activemodel:
+    attributes:
+      salesforce_profile:
+        company: Company name
+        website: Website
+        phone: Phone
+        first_name: First name
+        last_name: Last name
+        title: Job title
   activerecord:
     attributes:
       item:
