@@ -31,6 +31,13 @@ Rails.application.routes.draw do
     end
   end
 
+  # External read-only API. The inventory is chosen by the token, so there is no id in the path.
+  namespace :api do
+    namespace :v1 do
+      resource :inventory, only: :show
+    end
+  end
+
   namespace :admin do
     resources :users, only: :index do
       patch :bulk, on: :collection

@@ -4,12 +4,14 @@ class InventoryStats
   Flag = Struct.new(:field, :checked)
   Popular = Struct.new(:field, :values)
 
-  attr_reader :inventory, :numbers, :flags, :popular
+  # filled: how many items have a value, by column, for the fields without other aggregates (text, link).
+  attr_reader :inventory, :numbers, :flags, :popular, :filled
 
   def initialize(inventory)
     @inventory = inventory
     fields = inventory.custom_fields
-    load_aggregates(fields.select { |f| f.kind == "number" }, fields.select { |f| f.kind == "bool" })
+    load_aggregates(fields.select { |f| f.kind == "number" }, fields.select { |f| f.kind == "bool" },
+                    fields.select { |f| %w[text link].include?(f.kind) })
     load_popular(fields.select { |f| %w[string select].include?(f.kind) })
   end
 
@@ -19,19 +21,23 @@ class InventoryStats
 
   private
 
-  def load_aggregates(number_fields, bool_fields)
+  def load_aggregates(number_fields, bool_fields, other_fields)
     @numbers = []
     @flags = []
-    return if number_fields.empty? && bool_fields.empty?
+    @filled = {}
+    return if number_fields.empty? && bool_fields.empty? && other_fields.empty?
 
     # Column names come from CustomField, never from user input.
     expressions = number_fields.flat_map { |f| ["COUNT(#{f.column})", "AVG(#{f.column})", "MIN(#{f.column})", "MAX(#{f.column})"] }
     expressions += bool_fields.map { |f| "COUNT(*) FILTER (WHERE #{f.column})" }
+    expressions += other_fields.map { |f| "COUNT(#{f.column})" }
     row = Array(inventory.items.pick(*expressions.map { |e| Arel.sql(e) }))
 
     @numbers = number_fields.each_with_index.map { |field, i| NumberRow.new(field, *row[i * 4, 4]) }
     offset = number_fields.size * 4
     @flags = bool_fields.each_with_index.map { |field, i| Flag.new(field, row[offset + i]) }
+    offset += bool_fields.size
+    @filled = other_fields.each_with_index.to_h { |field, i| [field.column, row[offset + i]] }
   end
 
   def load_popular(fields)
