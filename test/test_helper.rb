@@ -4,6 +4,11 @@ require "rails/test_help"
 
 Rails.application.try(:reload_routes_unless_loaded)
 
+# Tests must never talk to the real Salesforce org, even when .env holds real keys.
+Salesforce::Client.define_method(:perform) do |uri, _request|
+  raise "Salesforce request to #{uri.host} from a test. Wrap the call in with_salesforce."
+end
+
 module ActiveSupport
   class TestCase
     def create_user(name = "User", **attributes)
@@ -15,6 +20,22 @@ module ActiveSupport
 
     def create_inventory(owner, **attributes)
       owner.inventories.create!({ title: "Laptops" }.merge(attributes))
+    end
+
+    # Answers Salesforce requests from a prepared list instead of the network.
+    # Each answer is [status, body]; the block receives the list of [uri, request]
+    # pairs that the client tried to send.
+    def with_salesforce(*answers)
+      calls = []
+      guard = Salesforce::Client.instance_method(:perform)
+      Salesforce::Client.define_method(:perform) do |uri, request|
+        calls << [uri, request]
+        status, body = answers.shift || raise("Unexpected Salesforce request: #{uri}")
+        Struct.new(:code, :body).new(status.to_s, body.is_a?(String) ? body : body.to_json)
+      end
+      yield calls
+    ensure
+      Salesforce::Client.define_method(:perform, guard)
     end
   end
 end
