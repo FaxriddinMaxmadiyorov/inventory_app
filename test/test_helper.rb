@@ -9,6 +9,11 @@ Salesforce::Client.define_method(:perform) do |uri, _request|
   raise "Salesforce request to #{uri.host} from a test. Wrap the call in with_salesforce."
 end
 
+# The same for Dropbox.
+Dropbox::Client.define_method(:perform) do |uri, _request|
+  raise "Dropbox request to #{uri.host} from a test. Wrap the call in with_dropbox."
+end
+
 module ActiveSupport
   class TestCase
     def create_user(name = "User", **attributes)
@@ -38,6 +43,31 @@ module ActiveSupport
       yield calls
     ensure
       Salesforce::Client.define_method(:perform, guard)
+      ENV.update(settings)
+    end
+
+    # The same for Dropbox: answers are [status, body], the block receives the requests.
+    def with_dropbox(*answers)
+      calls = []
+      settings = (Dropbox::Client::SETTINGS + ["DROPBOX_FOLDER"]).to_h { |key| [key, ENV[key]] }
+      ENV.update("DROPBOX_APP_KEY" => "key", "DROPBOX_APP_SECRET" => "secret", "DROPBOX_REFRESH_TOKEN" => "refresh", "DROPBOX_FOLDER" => nil)
+      guard = Dropbox::Client.instance_method(:perform)
+      Dropbox::Client.define_method(:perform) do |uri, request|
+        calls << [uri, request]
+        status, body = answers.shift || raise("Unexpected Dropbox request: #{uri}")
+        Struct.new(:code, :body).new(status.to_s, body.is_a?(String) ? body : body.to_json)
+      end
+      yield calls
+    ensure
+      Dropbox::Client.define_method(:perform, guard)
+      ENV.update(settings)
+    end
+
+    def without_dropbox_settings
+      settings = Dropbox::Client::SETTINGS.to_h { |key| [key, ENV[key]] }
+      Dropbox::Client::SETTINGS.each { |key| ENV.delete(key) }
+      yield
+    ensure
       ENV.update(settings)
     end
 
