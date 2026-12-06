@@ -5,6 +5,8 @@ Users define inventories with their own ID format and custom fields; other users
 
 Ruby on Rails 8, PostgreSQL, Bootstrap 5.
 
+Live: https://www.mfakhriddin.uz
+
 ## Running locally
 
 Requirements: Ruby 3.2+, PostgreSQL 13+.
@@ -31,6 +33,7 @@ Tests: `bin/rails test`.
 | `RESEND_API_KEY`, `MAILER_FROM` | Confirmation e-mails through the Resend API. `MAILER_FROM` must be on a domain verified in Resend |
 | `SMTP_ADDRESS`, `SMTP_PORT`, `SMTP_USERNAME`, `SMTP_PASSWORD` | Alternative to Resend: plain SMTP. With neither configured the letters are only written to the log |
 | `APP_HOST` | Host used in e-mail links |
+| `SALESFORCE_DOMAIN`, `SALESFORCE_CLIENT_ID`, `SALESFORCE_CLIENT_SECRET` | Salesforce integration: My Domain host (`xxx.my.salesforce.com`) and the consumer key and secret of an External Client App with the client credentials flow. Without them the "Add to CRM" action is hidden |
 | `DB_HOST`, `DB_USER`, `DB_PASSWORD` | Database connection (or `DATABASE_URL`) |
 
 In production also set `SECRET_KEY_BASE` (`bin/rails secret`), `DATABASE_URL`, `RAILS_ENV=production`,
@@ -42,8 +45,8 @@ Categories are added directly in the database (`categories` table); the seeds cr
 
 ### Data model
 
-* `inventories` - title, description, category, image URL, `is_public`, `lock_version`, and the settings of the
-  custom field slots. There are three slots for each field type, stored as plain columns:
+* `inventories` - title, description, category, image URL, `is_public`, `lock_version`, `api_token`, and the settings
+  of the custom field slots. There are three slots for each field type, stored as plain columns:
   `custom_string1_state`, `custom_string1_name`, `custom_string1_description`, `custom_string1_show`,
   `custom_string1_position`, ... The types are `string`, `text`, `number`, `link`, `bool` and `select`.
 * `items` - `custom_id`, `sequence`, `lock_version` and one column per slot: `custom_string1..3`, `custom_text1..3`,
@@ -51,7 +54,8 @@ Categories are added directly in the database (`categories` table); the seeds cr
   Nothing is stored as JSON and no tables are created at run time, so all items of an inventory are always compatible
   and aggregates are ordinary SQL. Removing a field only switches its slot off; item data is never rewritten.
 * `id_elements` - the ordered parts of an inventory's custom ID format.
-* `tags`, `inventory_tags`, `inventory_accesses`, `posts`, `likes`, `categories`, `users`.
+* `tags`, `inventory_tags`, `inventory_accesses`, `posts`, `likes`, `categories`, `users`
+  (`users.salesforce_account_id` and `salesforce_contact_id` are filled once the user is sent to the CRM).
 
 `CustomField` (app/models/custom_field.rb) is a small wrapper that presents a slot as an object.
 
@@ -70,6 +74,49 @@ Inventories and items have a `lock_version` column (ActiveRecord optimistic lock
   with the next version or with `409 Conflict`, after which the page stops saving and offers a reload.
 * The item form carries the version in a hidden field; a stale save shows a message instead of overwriting.
 * Bulk deletes send `id:lock_version` pairs, so records changed by somebody else in the meantime are not deleted.
+
+### Salesforce integration
+
+The profile page has an "Add to CRM" action, visible to the user and to admins. It opens a form
+(`SalesforceProfile`, a form object without a table) and creates an Account with a linked Contact in Salesforce.
+
+* `Salesforce::Client` (app/services/salesforce/client.rb) uses plain `Net::HTTP`: it requests a token with the
+  OAuth 2.0 client credentials flow and creates both records with one sObject Tree request, so either both appear
+  or none.
+* The returned IDs are stored on the user. A user is sent only once; a row lock makes a double click wait for the
+  first request instead of creating a second Account.
+* Tests answer Salesforce requests from a prepared list and cannot reach the real org, even with real keys in `.env`.
+
+### API for external applications
+
+The owner of an inventory (or an admin) generates an API token on the Settings tab. A new token replaces the
+previous one. The token gives read access to the aggregated data of that inventory only:
+
+```bash
+curl -H "Authorization: Bearer <token>" https://www.mfakhriddin.uz/api/v1/inventory
+```
+
+```json
+{
+  "id": 7, "title": "Laptops", "description": "Office laptops", "category": "Equipment", "items_count": 3,
+  "updated_at": "2026-12-04T13:50:00Z",
+  "fields": [
+    { "title": "Model", "type": "string", "description": null,
+      "popular": [{ "value": "Thinkpad", "count": 2 }, { "value": "Latitude", "count": 1 }] },
+    { "title": "Price", "type": "number", "description": null, "filled": 2, "average": 1000.25, "min": 900.0, "max": 1100.5 },
+    { "title": "In use", "type": "bool", "description": null, "checked": 2 },
+    { "title": "Notes", "type": "text", "description": null, "filled": 1 }
+  ]
+}
+```
+
+* The token selects the inventory, so the path has no id and another inventory cannot be requested.
+* Items are never exposed. The numbers come from `InventoryStats`, the same class that fills the Statistics tab.
+* `Api::V1::InventoriesController` inherits from `ActionController::API`: no session, cookies or CSRF check.
+  A missing or wrong token gets `401`.
+
+The Odoo module that imports this data is in a separate repository,
+https://github.com/FaxriddinMaxmadiyorov/odoo-inventory-viewer, and runs at https://odoo.mfakhriddin.uz.
 
 ### Other notes
 
