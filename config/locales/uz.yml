@@ -201,6 +201,22 @@ uz:
     regenerate: Yangi token yaratish
     confirm: Joriy token ishlamay qoladi. Davom etasizmi?
     generated: Yangi API token yaratildi.
+  support:
+    help: Yordam
+    create: Murojaat yuborish
+    title: Murojaat yuborish
+    intro: Muammoni tasvirlab bering. Murojaat quyidagi ma'lumotlar bilan birga administratorlarga yuboriladi.
+    reported_by: Yuboruvchi
+    inventory: Inventar
+    link: Sahifa
+    submit: Yuborish
+    sent: Murojaat administratorlarga yuborildi.
+    not_configured: Murojaatlar sozlanmagan.
+    failed: "Murojaat yuborilmadi: %{message}"
+    priorities:
+      high: Yuqori
+      average: O'rta
+      low: Past
   salesforce:
     action: CRM'ga qo'shish
     in_crm: CRM'da
@@ -260,6 +276,9 @@ uz:
     password_changed: Parolingiz o'zgartirildi.
   activemodel:
     attributes:
+      support_ticket:
+        summary: Tavsif
+        priority: Muhimlik
       salesforce_profile:
         company: Kompaniya nomi
         website: Veb-sayt

@@ -201,6 +201,22 @@ en:
     regenerate: Generate a new token
     confirm: The current token will stop working. Continue?
     generated: A new API token was generated.
+  support:
+    help: Help
+    create: Create support ticket
+    title: Create support ticket
+    intro: Describe the problem. The ticket is sent to the administrators together with the details below.
+    reported_by: Reported by
+    inventory: Inventory
+    link: Page
+    submit: Send ticket
+    sent: The ticket was sent to the administrators.
+    not_configured: Support tickets are not set up.
+    failed: "The ticket was not sent: %{message}"
+    priorities:
+      high: High
+      average: Average
+      low: Low
   salesforce:
     action: Add to CRM
     in_crm: In CRM
@@ -263,6 +279,9 @@ en:
       blocked: Your account is blocked.
   activemodel:
     attributes:
+      support_ticket:
+        summary: Summary
+        priority: Priority
       salesforce_profile:
         company: Company name
         website: Website

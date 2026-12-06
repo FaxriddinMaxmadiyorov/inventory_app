@@ -31,6 +31,8 @@ Rails.application.routes.draw do
     end
   end
 
+  resources :support_tickets, only: %i[new create]
+
   # External read-only API. The inventory is chosen by the token, so there is no id in the path.
   namespace :api do
     namespace :v1 do

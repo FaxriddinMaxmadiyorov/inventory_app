@@ -1,4 +1,14 @@
 module ApplicationHelper
+  # Address of the "Create support ticket" form for the page being shown: it carries
+  # the link to this page and, on inventory pages, the inventory.
+  # nil when tickets are switched off, for guests and on the form itself.
+  def support_ticket_path_for_page
+    return unless user_signed_in? && Dropbox::Client.configured? && controller_name != "support_tickets"
+
+    inventory = @inventory if @inventory.respond_to?(:persisted?) && @inventory.persisted?
+    new_support_ticket_path(link: request.original_url, inventory_id: inventory&.id)
+  end
+
   IMAGE_LINK = /\.(jpe?g|png|gif|webp|svg)(\?.*)?\z/i
   PDF_LINK = /\.pdf(\?.*)?\z/i
   MARKDOWN_TAGS = %w[p br strong em del a ul ol li blockquote pre code h1 h2 h3 h4 h5 h6 hr img table thead tbody tr th td].freeze

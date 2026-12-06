@@ -56,6 +56,15 @@
               <% end %>
             </li>
 
+            <% if (ticket_path = support_ticket_path_for_page) %>
+              <li class="nav-item">
+                <%= link_to ticket_path, class: "nav-link", id: "help-link", title: t("support.help") do %>
+                  <i class="bi bi-question-circle"></i>
+                  <span class="d-lg-none"><%= t("support.help") %></span>
+                <% end %>
+              </li>
+            <% end %>
+
             <% if user_signed_in? %>
               <li class="nav-item dropdown">
                 <a class="nav-link dropdown-toggle" href="#" role="button" data-bs-toggle="dropdown" aria-expanded="false">
@@ -84,5 +93,11 @@
       <%= render "shared/flash" %>
       <%= yield %>
     </main>
+
+    <% if (ticket_path = support_ticket_path_for_page) %>
+      <footer class="container border-top py-3 small text-body-secondary">
+        <%= link_to t("support.create"), ticket_path, class: "link-secondary", id: "ticket-link" %>
+      </footer>
+    <% end %>
   </body>
 </html>

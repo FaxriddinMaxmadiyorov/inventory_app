@@ -1,0 +1,42 @@
+<% content_for :title, t("support.title") %>
+
+<div class="row">
+  <div class="col-lg-8">
+    <h1 class="h3 mb-1"><%= t("support.title") %></h1>
+    <p class="text-body-secondary"><%= t("support.intro") %></p>
+
+    <%= form_with model: @ticket, url: support_tickets_path, scope: :support_ticket do |f| %>
+      <%= render "shared/errors", record: @ticket %>
+      <%= f.hidden_field :link %>
+      <%= f.hidden_field :inventory_id %>
+
+      <div class="mb-3">
+        <%= f.label :summary, class: "form-label" %>
+        <%= f.text_area :summary, rows: 5, maxlength: 2000, required: true, autofocus: true,
+                        class: "form-control #{'is-invalid' if @ticket.errors[:summary].any?}" %>
+      </div>
+
+      <div class="mb-3">
+        <%= f.label :priority, class: "form-label" %>
+        <%= f.select :priority, SupportTicket::PRIORITIES.map { |priority| [t("support.priorities.#{priority.downcase}"), priority] },
+                     {}, class: "form-select w-auto" %>
+      </div>
+
+      <dl class="row small text-body-secondary mb-4" id="ticket-context">
+        <dt class="col-sm-3"><%= t("support.reported_by") %></dt>
+        <dd class="col-sm-9"><%= current_user.name %> &lt;<%= current_user.email %>&gt;</dd>
+        <% if @ticket.inventory %>
+          <dt class="col-sm-3"><%= t("support.inventory") %></dt>
+          <dd class="col-sm-9"><%= @ticket.inventory.title %></dd>
+        <% end %>
+        <dt class="col-sm-3"><%= t("support.link") %></dt>
+        <dd class="col-sm-9 text-break"><%= @ticket.link %></dd>
+      </dl>
+
+      <div class="d-flex gap-2">
+        <%= f.submit t("support.submit"), class: "btn btn-primary" %>
+        <%= link_to t("common.cancel"), @ticket.link, class: "btn btn-outline-secondary" %>
+      </div>
+    <% end %>
+  </div>
+</div>
