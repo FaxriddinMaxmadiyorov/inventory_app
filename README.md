@@ -7,6 +7,7 @@ Ruby on Rails 8, PostgreSQL, Bootstrap 5.
 
 Live: https://www.mfakhriddin.uz
 
+
 ## Running locally
 
 Requirements: Ruby 3.2+, PostgreSQL 13+.
